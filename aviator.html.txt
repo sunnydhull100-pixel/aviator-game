@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Aviator Game</title>
+
+<style>
+
+body{
+background:#0b0f1a;
+color:white;
+font-family:Arial;
+text-align:center;
+}
+
+h1{
+color:#ff3b3b;
+}
+
+#multiplier{
+font-size:60px;
+margin:20px;
+}
+
+button{
+padding:12px 25px;
+font-size:18px;
+margin:10px;
+border:none;
+border-radius:6px;
+cursor:pointer;
+}
+
+#bet{
+background:#28a745;
+color:white;
+}
+
+#cash{
+background:#ff3b3b;
+color:white;
+}
+
+canvas{
+background:#111;
+border-radius:10px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>✈ AVIATOR</h1>
+
+<div id="multiplier">1.00x</div>
+
+<canvas id="graph" width="500" height="250"></canvas>
+
+<br><br>
+
+<input id="betAmount" type="number" value="100">
+
+<br>
+
+<button id="bet" onclick="startGame()">BET</button>
+<button id="cash" onclick="cashOut()">CASH OUT</button>
+
+<h2 id="balance">Balance : 10000</h2>
+
+<script>
+
+let multiplier=1;
+let running=false;
+let crashed=false;
+let balance=10000;
+let bet=0;
+
+let canvas=document.getElementById("graph");
+let ctx=canvas.getContext("2d");
+
+let x=0;
+
+function startGame(){
+
+if(running) return;
+
+bet=Number(document.getElementById("betAmount").value);
+
+if(bet>balance){
+alert("Not enough balance");
+return;
+}
+
+balance-=bet;
+
+updateBalance();
+
+multiplier=1;
+running=true;
+crashed=false;
+
+ctx.clearRect(0,0,500,250);
+
+x=0;
+
+loop();
+
+}
+
+function loop(){
+
+if(!running) return;
+
+multiplier+=0.02;
+
+document.getElementById("multiplier").innerText=
+multiplier.toFixed(2)+"x";
+
+ctx.fillStyle="lime";
+
+ctx.fillRect(x,250-(multiplier*20),3,3);
+
+x+=2;
+
+if(Math.random()<0.01*multiplier){
+
+crash();
+return;
+
+}
+
+requestAnimationFrame(loop);
+
+}
+
+function cashOut(){
+
+if(!running) return;
+
+let win=bet*multiplier;
+
+balance+=win;
+
+alert("You won "+win.toFixed(0));
+
+running=false;
+
+updateBalance();
+
+}
+
+function crash(){
+
+running=false;
+
+document.getElementById("multiplier").innerText=
+"CRASHED at "+multiplier.toFixed(2)+"x";
+
+}
+
+function updateBalance(){
+
+document.getElementById("balance").innerText=
+"Balance : "+balance.toFixed(0);
+
+}
+
+</script>
+
+</body>
+</html>
